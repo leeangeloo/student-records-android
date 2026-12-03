@@ -1,10 +1,72 @@
 package com.example.studentrecords.ui
 
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.example.studentrecords.StudentViewModel
 
 @Composable
 fun AddStudentScreen(viewModel: StudentViewModel, onDone: () -> Unit) {
-    Text("TODO: Member 2 - add student")
+    AddStudentForm(onSave = { _, _, _ -> onDone() }, onCancel = onDone)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddStudentForm(
+    onSave: (String, String, String) -> Unit,
+    onCancel: () -> Unit
+) {
+    var name by remember { mutableStateOf("") }
+    var course by remember { mutableStateOf("") }
+    var year by remember { mutableStateOf("") }
+
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Add Student") }) }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .padding(16.dp)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Name") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = course,
+                onValueChange = { course = it },
+                label = { Text("Course") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = year,
+                onValueChange = { year = it },
+                label = { Text("Year level (1-5)") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(onClick = { onSave(name, course, year) }) { Text("Save") }
+                OutlinedButton(onClick = onCancel) { Text("Cancel") }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AddStudentFormPreview() {
+    AddStudentForm(onSave = { _, _, _ -> }, onCancel = {})
 }
