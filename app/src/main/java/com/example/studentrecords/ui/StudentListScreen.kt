@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.studentrecords.StudentViewModel
+import com.example.studentrecords.data.Student
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -20,6 +21,7 @@ fun StudentListScreen(
 ) {
     val students by viewModel.students.collectAsState()
     val searchText by viewModel.searchText.collectAsState()
+    var studentToDelete by remember { mutableStateOf<Student?>(null) }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Student Records") }) },
@@ -39,24 +41,49 @@ fun StudentListScreen(
             )
             Spacer(Modifier.height(12.dp))
 
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(students, key = { it.id }) { student ->
-                    Card(
-                        Modifier.fillMaxWidth().clickable { onStudentClick(student.id) }
-                    ) {
-                        Row(
-                            Modifier.padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
+            if (students.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("No records yet")
+                }
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(students, key = { it.id }) { student ->
+                        Card(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { onStudentClick(student.id) }
                         ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(student.name, style = MaterialTheme.typography.titleMedium)
-                                Text(student.course)
-                                Text("Year ${student.yearLevel}")
+                            Row(
+                                Modifier.padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        student.name,
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                    Text(student.course)
+                                    Text("Year ${student.yearLevel}")
+                                }
+                                TextButton(onClick = { studentToDelete = student }) {
+                                    Text("Delete")
+                                }
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    studentToDelete?.let { s ->
+        DeleteConfirmDialog(
+            studentName = s.name,
+            onConfirm = {
+                viewModel.deleteStudent(s)
+                studentToDelete = null
+            },
+            onDismiss = { studentToDelete = null }
+        )
     }
 }
