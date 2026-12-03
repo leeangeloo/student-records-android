@@ -3,6 +3,7 @@ package com.example.studentrecords.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.example.studentrecords.StudentViewModel
 import com.example.studentrecords.data.Student
 import com.example.studentrecords.ui.theme.StudentRecordsTheme
+import com.example.studentrecords.util.validateStudent
 
 @Composable
 fun EditStudentScreen(
@@ -48,6 +51,7 @@ fun EditStudentScreen(
     var name by rememberSaveable(studentId) { mutableStateOf("") }
     var course by rememberSaveable(studentId) { mutableStateOf("") }
     var yearText by rememberSaveable(studentId) { mutableStateOf("") }
+    var errorMessage by rememberSaveable(studentId) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(studentId) {
         val record = viewModel.getStudent(studentId)
@@ -61,15 +65,49 @@ fun EditStudentScreen(
         loaded = true
     }
 
+    val currentStudent = student
+
     EditStudentContent(
         loaded = loaded,
-        studentFound = student != null,
+        studentFound = currentStudent != null,
         name = name,
         course = course,
         yearText = yearText,
-        onNameChange = { name = it },
-        onCourseChange = { course = it },
-        onYearChange = { yearText = it },
+        errorMessage = errorMessage,
+        onNameChange = {
+            name = it
+            errorMessage = null
+        },
+        onCourseChange = {
+            course = it
+            errorMessage = null
+        },
+        onYearChange = {
+            yearText = it
+            errorMessage = null
+        },
+        onSaveClick = {
+            val target = currentStudent ?: return@EditStudentContent
+            val validationError = validateStudent(name, course, yearText)
+            if (validationError != null) {
+                errorMessage = validationError
+                return@EditStudentContent
+            }
+            // Guard against non-numeric input while Validation.kt stays a placeholder.
+            val parsedYear = yearText.trim().toIntOrNull()
+            if (parsedYear == null) {
+                errorMessage = "Year level must be a number."
+                return@EditStudentContent
+            }
+            viewModel.updateStudent(
+                target.copy(
+                    name = name.trim(),
+                    course = course.trim(),
+                    yearLevel = parsedYear
+                )
+            )
+            onDone()
+        },
         onCancelClick = onDone
     )
 }
@@ -82,9 +120,11 @@ private fun EditStudentContent(
     name: String,
     course: String,
     yearText: String,
+    errorMessage: String?,
     onNameChange: (String) -> Unit,
     onCourseChange: (String) -> Unit,
     onYearChange: (String) -> Unit,
+    onSaveClick: () -> Unit,
     onCancelClick: () -> Unit
 ) {
     Scaffold(
@@ -159,13 +199,33 @@ private fun EditStudentContent(
                         modifier = Modifier.fillMaxWidth()
                     )
 
+                    if (errorMessage != null) {
+                        Text(
+                            text = errorMessage,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    OutlinedButton(
-                        onClick = onCancelClick,
-                        modifier = Modifier.fillMaxWidth()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("Cancel")
+                        OutlinedButton(
+                            onClick = onCancelClick,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Cancel")
+                        }
+
+                        Button(
+                            onClick = onSaveClick,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Save")
+                        }
                     }
                 }
             }
@@ -183,9 +243,11 @@ private fun EditStudentScreenPreview() {
             name = "Juan Dela Cruz",
             course = "BSIT",
             yearText = "3",
+            errorMessage = null,
             onNameChange = {},
             onCourseChange = {},
             onYearChange = {},
+            onSaveClick = {},
             onCancelClick = {}
         )
     }
