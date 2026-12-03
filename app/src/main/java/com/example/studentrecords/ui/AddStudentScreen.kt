@@ -10,10 +10,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.studentrecords.StudentViewModel
 import com.example.studentrecords.util.validateStudent
+import com.example.studentrecords.data.Student
 
 @Composable
 fun AddStudentScreen(viewModel: StudentViewModel, onDone: () -> Unit) {
-    AddStudentForm(onSave = { _, _, _ -> onDone() }, onCancel = onDone)
+    AddStudentForm(
+        onSave = { name, course, year ->
+            viewModel.addStudent(
+                Student(name = name, course = course, yearLevel = year.toInt())
+            )
+            onDone()
+        },
+        onCancel = onDone
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
