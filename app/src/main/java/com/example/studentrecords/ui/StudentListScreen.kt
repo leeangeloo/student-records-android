@@ -1,8 +1,12 @@
 package com.example.studentrecords.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.studentrecords.StudentViewModel
@@ -14,6 +18,9 @@ fun StudentListScreen(
     onAddClick: () -> Unit,
     onStudentClick: (Int) -> Unit
 ) {
+    val students by viewModel.students.collectAsState()
+    val searchText by viewModel.searchText.collectAsState()
+
     Scaffold(
         topBar = { TopAppBar(title = { Text("Student Records") }) },
         floatingActionButton = {
@@ -23,7 +30,33 @@ fun StudentListScreen(
         }
     ) { padding ->
         Column(Modifier.padding(padding).padding(16.dp)) {
-            Text("List goes here")
+            OutlinedTextField(
+                value = searchText,
+                onValueChange = { viewModel.searchText.value = it },
+                label = { Text("Search name or course") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(12.dp))
+
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(students, key = { it.id }) { student ->
+                    Card(
+                        Modifier.fillMaxWidth().clickable { onStudentClick(student.id) }
+                    ) {
+                        Row(
+                            Modifier.padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(student.name, style = MaterialTheme.typography.titleMedium)
+                                Text(student.course)
+                                Text("Year ${student.yearLevel}")
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
