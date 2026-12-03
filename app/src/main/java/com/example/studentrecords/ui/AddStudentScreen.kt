@@ -9,6 +9,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.studentrecords.StudentViewModel
+import com.example.studentrecords.util.validateStudent
 
 @Composable
 fun AddStudentScreen(viewModel: StudentViewModel, onDone: () -> Unit) {
@@ -24,6 +25,7 @@ fun AddStudentForm(
     var name by remember { mutableStateOf("") }
     var course by remember { mutableStateOf("") }
     var year by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Add Student") }) }
@@ -57,8 +59,19 @@ fun AddStudentForm(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth()
             )
+            error?.let {
+                Text(text = it, color = MaterialTheme.colorScheme.error)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = { onSave(name, course, year) }) { Text("Save") }
+                Button(onClick = {
+                    val message = validateStudent(name, course, year)
+                    if (message != null) {
+                        error = message
+                    } else {
+                        error = null
+                        onSave(name.trim(), course.trim(), year.trim())
+                    }
+                }) { Text("Save") }
                 OutlinedButton(onClick = onCancel) { Text("Cancel") }
             }
         }
