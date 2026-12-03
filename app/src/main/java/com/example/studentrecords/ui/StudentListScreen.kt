@@ -4,15 +4,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.studentrecords.StudentViewModel
+import com.example.studentrecords.data.Student
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -22,78 +20,53 @@ fun StudentListScreen(
     onStudentClick: (Int) -> Unit
 ) {
     val students by viewModel.students.collectAsState()
-    var selectedStudent by remember { mutableStateOf<com.example.studentrecords.data.Student?>(null) }
+    val searchText by viewModel.searchText.collectAsState()
+    var studentToDelete by remember { mutableStateOf<Student?>(null) }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Student Records") }
-            )
-        },
+        topBar = { TopAppBar(title = { Text("Student Records") }) },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddClick) {
-                Icon(Icons.Default.Add, contentDescription = "Add Student")
+                Text("+", style = MaterialTheme.typography.headlineMedium)
             }
         }
     ) { padding ->
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
-        ) {
+        Column(Modifier.padding(padding).padding(16.dp)) {
             OutlinedTextField(
-                value = viewModel.searchText.collectAsState().value,
+                value = searchText,
                 onValueChange = { viewModel.searchText.value = it },
-                label = { Text("Search students") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                label = { Text("Search name or course") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
 
             if (students.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text("No records yet")
                 }
             } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(students) { student ->
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(students, key = { it.id }) { student ->
                         Card(
-                            modifier = Modifier
+                            Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    onStudentClick(student.id)
-                                }
+                                .clickable { onStudentClick(student.id) }
                         ) {
                             Row(
-                                modifier = Modifier.padding(16.dp),
+                                Modifier.padding(16.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(Modifier.weight(1f)) {
                                     Text(
                                         student.name,
                                         style = MaterialTheme.typography.titleMedium
                                     )
                                     Text(student.course)
-                                    Text("Year Level: ${student.yearLevel}")
+                                    Text("Year ${student.yearLevel}")
                                 }
-
-                                IconButton(
-                                    onClick = {
-                                        selectedStudent = student
-                                    }
-                                ) {
-                                    Icon(
-                                        Icons.Default.Delete,
-                                        contentDescription = "Delete"
-                                    )
+                                TextButton(onClick = { studentToDelete = student }) {
+                                    Text("Delete")
                                 }
                             }
                         }
@@ -103,16 +76,14 @@ fun StudentListScreen(
         }
     }
 
-    selectedStudent?.let { student ->
+    studentToDelete?.let { s ->
         DeleteConfirmDialog(
-            studentName = student.name,
+            studentName = s.name,
             onConfirm = {
-                viewModel.deleteStudent(student)
-                selectedStudent = null
+                viewModel.deleteStudent(s)
+                studentToDelete = null
             },
-            onDismiss = {
-                selectedStudent = null
-            }
+            onDismiss = { studentToDelete = null }
         )
     }
 }
