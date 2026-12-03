@@ -40,6 +40,7 @@ import com.example.studentrecords.data.Student
 import com.example.studentrecords.ui.theme.StudentRecordsTheme
 import com.example.studentrecords.util.validateStudent
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditStudentScreen(
     viewModel: StudentViewModel,
