@@ -12,6 +12,7 @@ import com.example.studentrecords.StudentViewModel
 import com.example.studentrecords.util.validateStudent
 import com.example.studentrecords.data.Student
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddStudentScreen(viewModel: StudentViewModel, onDone: () -> Unit) {
     AddStudentForm(
