@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +53,7 @@ fun EditStudentScreen(
     var course by rememberSaveable(studentId) { mutableStateOf("") }
     var yearText by rememberSaveable(studentId) { mutableStateOf("") }
     var errorMessage by rememberSaveable(studentId) { mutableStateOf<String?>(null) }
+    var showDeleteDialog by rememberSaveable(studentId) { mutableStateOf(false) }
 
     LaunchedEffect(studentId) {
         val record = viewModel.getStudent(studentId)
@@ -108,8 +110,21 @@ fun EditStudentScreen(
             )
             onDone()
         },
+        onDeleteClick = { showDeleteDialog = true },
         onCancelClick = onDone
     )
+
+    if (showDeleteDialog && currentStudent != null) {
+        DeleteConfirmDialog(
+            studentName = currentStudent.name,
+            onConfirm = {
+                showDeleteDialog = false
+                viewModel.deleteStudent(currentStudent)
+                onDone()
+            },
+            onDismiss = { showDeleteDialog = false }
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -125,6 +140,7 @@ private fun EditStudentContent(
     onCourseChange: (String) -> Unit,
     onYearChange: (String) -> Unit,
     onSaveClick: () -> Unit,
+    onDeleteClick: () -> Unit,
     onCancelClick: () -> Unit
 ) {
     Scaffold(
@@ -227,6 +243,16 @@ private fun EditStudentContent(
                             Text("Save")
                         }
                     }
+
+                    OutlinedButton(
+                        onClick = onDeleteClick,
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Delete")
+                    }
                 }
             }
         }
@@ -248,6 +274,7 @@ private fun EditStudentScreenPreview() {
             onCourseChange = {},
             onYearChange = {},
             onSaveClick = {},
+            onDeleteClick = {},
             onCancelClick = {}
         )
     }
